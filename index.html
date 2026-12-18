@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Password Generator</title>
+  <style>
+    body { font-family: sans-serif; background: #FBF8F3; color: #1B1640; text-align: center; padding: 40px; }
+    #password { font-family: monospace; font-size: 28px; background: white; padding: 16px; border-radius: 12px; }
+    button { font-size: 18px; padding: 10px 20px; margin: 8px; border: none; border-radius: 8px; background: #FF6B5B; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Password Generator</h1>
+  <label>Length: <input id="length" type="number" value="10" min="4" max="64"></label>
+  <br>
+  <button onclick="makePassword()">Generate</button>
+  <button onclick="copyPassword()">Copy</button>
+  <p id="password">Click Generate!</p>
+  <p id="message"></p>
+
+  <script>
+    const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    const numbers = "0123456789".split("");
+    const symbols = "!@#$%^&*".split("");
+
+    function randomNumber(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    function makePassword() {
+      const length = Number(document.getElementById("length").value);
+      let pw = [];
+      for (let i = 0; i < length; i++) {
+        const charType = randomNumber(3) + 1;
+        if (charType === 1) {
+          pw.push(letters[randomNumber(letters.length)]);
+        } else if (charType === 2) {
+          pw.push(numbers[randomNumber(numbers.length)]);
+        } else {
+          pw.push(symbols[randomNumber(symbols.length)]);
+        }
+      }
+      document.getElementById("password").textContent = pw.join("");
+      showMessage("");
+    }
+
+    function copyPassword() {
+      const box = document.getElementById("password");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(box.textContent)
+          .then(() => showMessage("Copied!"))
+          .catch(() => copyByHand(box));
+      } else {
+        copyByHand(box);
+      }
+    }
+
+    function copyByHand(box) {
+      window.getSelection().selectAllChildren(box);
+      showMessage("Copy is blocked here. The password is selected, so press Ctrl+C (Cmd+C on Mac).");
+    }
+
+    function showMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+  </script>
+</body>
+</html>
+
